@@ -1,3 +1,7 @@
+# AMENDMENT 2026-12-01 (made after the results were known): sub-20 is excluded from the
+# primary analysis because its events.tsv and EEG markers disagree on stimulus and
+# response side in 20-24 of 48 trials per checked run (docs/ds002158-audit.md), so its
+# accuracy labels cannot be verified. All 20 subjects: *_with_sub-20.yaml (sensitivity).
 # LDM-002: second-order SDT confidence model on ds002158 (real data; behavior only).
 # Input from: ldm ds002158 trials --bids-root data/ds002158 --out data/ds002158_trials.csv
 input: data/ds002158_trials.csv
@@ -11,4 +15,4 @@ n_boot: 2000
 n_rep: 50
 seed: 0
 n_jobs: 8
-exclude_subjects: []
+exclude_subjects: [sub-20]   # amendment 2026-12-01, see top

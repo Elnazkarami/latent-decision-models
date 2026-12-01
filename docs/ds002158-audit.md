@@ -105,7 +105,7 @@ The sidecar's confidence unit string ("%, 0 is sure error, 1 is sure correct") i
 ## Decisions that materially affect scientific validity (please review)
 1. **Confidence target is continuous on [0, 1].** This is justified by the analogue scale. Ratings exactly 0 or 1 (60 valid trials) are kept.
 2. **Validity follows the authors' `-bad` flags**, so the 24 unexplained exclusions are kept excluded.
-3. **sub-20 is kept in the primary behavioral analysis**, matching the published data. A sensitivity analysis excludes it (`configs/ds002158_confidence_baseline_excl_sub-20.yaml`), and both runs are reported. sub-20 must be excluded from EEG work until resolved.
+3. **sub-20 is excluded from all primary analyses** (decided 2026-12-01, after the behavioral results were known; until then the behavioral analyses kept it to match the published data). Its side labels cannot be verified. The 20-subject behavioral results are kept as sensitivity analyses (`configs/*_with_sub-20.yaml`), and both are reported; no conclusion changes. The comparison with the original paper keeps all 20 subjects, because the paper analysed them.
 4. **Observed-trial latency is used as a predictor.** It is the latency the participant *saw*, not a participant RT. Interactions with condition are included.
 5. Objective accuracy is a predictor in the "behavior" model. That makes it a **post-decision, descriptive** model of confidence, not a prospective prediction.
 

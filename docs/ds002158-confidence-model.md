@@ -85,7 +85,9 @@ I added the second set after seeing the real fits, because the fitted gain (medi
 
 In the region where the real data lie, group BIC is **biased toward `agency_blind`**.
 
-## Step 2: real data (20 subjects, 4,860 valid trials)
+## Step 2: real data (19 subjects, 4,583 valid trials)
+
+**Amendment (2026-12-01, made after these results were known).** sub-20 is excluded from the primary analysis, because its side labels cannot be verified ([audit](ds002158-audit.md)). It was already excluded from all neural analyses. The 20-subject results, which were primary until then, are kept as a sensitivity analysis. The conclusions are the same.
 
 Command: `ldm confidence-model compare --config configs/ds002158_confidence_model.yaml`. Every fit converged.
 
@@ -93,28 +95,30 @@ Command: `ldm confidence-model compare --config configs/ds002158_confidence_mode
 
 | Model | Held-out LL (total) | Δ vs `normative` [95% CI] | Subjects better than `normative` | Summed BIC |
 | --- | --- | --- | --- | --- |
-| `normative` | 856.4 | — | — | −1909.8 |
-| `agency_blind` | 875.5 | +19.1 [−59.6, +99.1] | 11/20 | **−1999.2** |
-| `free_rho` | 883.5 | +27.1 [−25.4, +89.9] | 10/20 | −1888.2 |
-| `obs_noise` | 869.7 | +13.3 [−53.5, +86.2] | 6/20 | −1877.2 |
+| `normative` | 853.9 | — | — | −1904.4 |
+| `agency_blind` | 873.0 | +19.1 [−59.9, +104.8] | 10/19 | **−1993.9** |
+| `free_rho` | 882.2 | +28.3 [−25.7, +88.5] | 10/19 | −1888.0 |
+| `obs_noise` | 867.4 | +13.4 [−59.6, +88.0] | 6/19 | −1877.0 |
 
 - **Held-out data:** no variant is reliably better than `normative`; every CI includes 0.
 - **In-sample BIC:** it favours `agency_blind` by 89. Group recovery in the fitted region shows this criterion is biased toward `agency_blind`, so this is **not** evidence that participants treat observed choices as their own.
-- **Excluding sub-20** (19 subjects): the same pattern. Δ `agency_blind` = +19.1 [−59.9, +104.8], 10/19 subjects; BIC still favours `agency_blind`.
+- **With sub-20** (20 subjects, sensitivity): the same pattern. Δ vs `normative`: `agency_blind` +19.1 [−59.6, +99.1] (11/20), `free_rho` +27.1 [−25.4, +89.9] (10/20), `obs_noise` +13.3 [−53.5, +86.2] (6/20); BIC favours `agency_blind` by 89.
 
 **Posterior predictive check.** Group means over subjects; 50 simulated replicas per subject from that subject's fit. Active choices are simulated; observed trials keep the actual replayed choice.
 
 | | Data | `agency_blind` | `normative` | `free_rho` | `obs_noise` |
 | --- | --- | --- | --- | --- | --- |
-| Mean conf, correct (active / observed) | 0.758 / 0.760 | 0.758 / 0.742 | 0.747 / 0.751 | 0.752 / 0.747 | 0.742 / 0.756 |
-| Mean conf, error (active / observed) | 0.307 / 0.305 | 0.330 / 0.300 | 0.315 / 0.329 | 0.326 / 0.319 | 0.321 / 0.322 |
-| Type-2 AUROC (active / observed) | 0.955 / 0.941 | 0.941 / 0.938 | 0.936 / 0.933 | 0.937 / 0.934 | 0.931 / 0.935 |
-| Active − observed AUROC | **+0.014** | +0.003 | +0.003 | +0.003 | −0.004 |
+| Mean conf, correct (active / observed) | 0.756 / 0.758 | 0.757 / 0.740 | 0.746 / 0.750 | 0.751 / 0.745 | 0.740 / 0.756 |
+| Mean conf, error (active / observed) | 0.311 / 0.304 | 0.332 / 0.299 | 0.316 / 0.329 | 0.328 / 0.319 | 0.323 / 0.322 |
+| Type-2 AUROC (active / observed) | 0.954 / 0.939 | 0.941 / 0.938 | 0.936 / 0.933 | 0.937 / 0.934 | 0.930 / 0.936 |
+| Active − observed AUROC | **+0.014** | +0.003 | +0.003 | +0.003 | −0.005 |
+
+Primary analysis (19 subjects); with sub-20 every value is within 0.004 and the pattern is the same.
 
 - All variants slightly underpredict active-trial sensitivity.
 - None reproduces the active > observed gap, which the descriptive analyses found: type-2 AUROC, and the GEE interaction in [`ds002158-behavioral-baseline.md`](ds002158-behavioral-baseline.md).
 
-**Fitted parameters** (medians, `normative`): k 0.54, σ_c 0.42, gain 0.27, bias −0.11, σ_r 0.05.
+**Fitted parameters** (medians, `normative`): k 0.54, σ_c 0.41, gain 0.25, bias −0.09, σ_r 0.05 (with sub-20: σ_c 0.42, gain 0.27, bias −0.11).
 - Only k and σ_r are reasonably recoverable here; σ_c only moderately (r ≈ 0.64 in the fitted region).
 - **ρ, and the rest, should not be interpreted per subject.**
 - Some subjects reach boundary-like values (gain ≈ 0.002, σ_r ≈ 0.004). These were not investigated further.
@@ -132,6 +136,6 @@ Command: `ldm confidence-model compare --config configs/ds002158_confidence_mode
 ldm confidence-model recovery --config configs/confidence_model_recovery.yaml               # ~4 min on 8 cores
 ldm confidence-model recovery --config configs/confidence_model_recovery_fitted_range.yaml
 ldm confidence-model compare --config configs/ds002158_confidence_model.yaml
-ldm confidence-model compare --config configs/ds002158_confidence_model_excl_sub-20.yaml
+ldm confidence-model compare --config configs/ds002158_confidence_model_with_sub-20.yaml   # sensitivity: all 20
 ```
 Real-data outputs (`reports/ds002158_confidence_model*.json/.csv`) are git-ignored because they contain per-subject parameters. The recovery reports are synthetic and versioned.

@@ -17,6 +17,8 @@ The comparisons and agreement rules below were committed before any new number w
 - **Behavioral models:** the authors used mixed models; we use per-subject and population-averaged (GEE) models.
 - **EEG:** the authors used zero-phase filtering, ICA and per-sample regression or decoding on independent components. We use causal filtering (which delays activity by up to ~0.1 s), template subtraction, and windowed decoding on channels.
 
+**Sample.** The comparison keeps all 20 subjects, including sub-20, because the paper analysed them. (Since 2026-12-01 our own primary behavioral analyses exclude sub-20.)
+
 **Agreement rules:**
 - **Descriptives:** "agree" if our value lies within the paper's reported ± interval around its value.
 - **Tests:** "agree" if the effect has the same direction and falls on the same side of p = 0.05.
@@ -50,7 +52,7 @@ Report: [`reports/ds002158-paper-comparison.json`](../reports/ds002158-paper-com
 | P4 | dot difference 13.1 ± 1.7 | 13.2 ± 3.8 | **agree** |
 | P5 | RT 385 ± 8 ms | 384.5 ± 19.1 ms | **agree** |
 | P6 | active vs observed mean confidence: t(19) = −0.19, p = 0.85 | t(19) = −0.11, p = 0.92 (0.629 vs 0.629) | **agree** |
-| P7 | steeper confidence–accuracy relation for active decisions: z = −2.90, p = 0.004 | per-subject slopes steeper for active in 15/20, Wilcoxon V = 189, p = 0.0009; GEE −1.73, p = 0.006 | **agree** |
+| P7 | steeper confidence–accuracy relation for active decisions: z = −2.90, p = 0.004 | per-subject slopes steeper for active in 15/20, Wilcoxon V = 189, p = 0.0009; GEE −1.73, p = 0.006 (20 subjects) | **agree** |
 | P8 | type-2 AROC 0.92 ± 0.02 vs 0.90 ± 0.03, V = 163, p = 0.03 | 0.955 ± 0.038 vs 0.941 ± 0.045, **V = 163, p = 0.030** | **test agrees exactly; levels differ.** Ours is ~0.035–0.04 higher in both conditions. The difference is unexplained: the paper's main text does not say how AROC was computed (e.g. binned confidence, or which trials). |
 | P9 | active: confidence falls with RT on correct trials, rises on errors; observed: no confidence effect | active correct r = −0.09 (p = 0.0001), active error r = +0.14 (p = 0.003); observed, pooled r = +0.14 (p < 0.001) | **active agrees; observed differs as pre-specified.** Post hoc explanation: the paper's model includes accuracy, but our pre-specified quantity pooled correct and error trials. Split by accuracy, the observed relation is null (correct −0.03, p = 0.41; error +0.04, p = 0.39), matching the paper. |
 | P10 | active EEG: correlates from 68 ms; decoding peaks ~100 and ~320 ms | earliest window with uncorrected p < 0.05 is 0.10–0.20 s (r = 0.07); strongest 0.15–0.30 s (r = 0.13) and 0.35–0.60 s (r = 0.09–0.12) | **partly agrees.** Both show an early and a later post-response component, but ours begins ~50–100 ms later. Our causal filter delays activity by up to ~0.1 s, and the paper's zero-phase filter shifts activity earlier, so onsets cannot be compared more closely. |

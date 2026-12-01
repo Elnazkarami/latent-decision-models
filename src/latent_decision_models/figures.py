@@ -137,10 +137,18 @@ def fusion(report: dict, confirmatory_subjects: list[str]):
 
 # 3. Behavior --------------------------------------------------------------------------
 
-def confidence_by_accuracy(trials: pd.DataFrame):
-    """Mean confidence on correct and error trials, own vs observed decisions."""
+def confidence_by_accuracy(trials: pd.DataFrame, exclude_subjects=()):
+    """Mean confidence on correct and error trials, own vs observed decisions.
+
+    ``exclude_subjects`` should match the primary behavioral analysis (``build`` reads it
+    from ``configs/ds002158_confidence_baseline.yaml``).
+    """
+    from .confidence_baseline import type2_auroc
+
     plt = _plt()
-    v = trials[trials["valid_trial"].astype(bool) & trials["confidence_raw"].notna()]
+    v = trials[trials["valid_trial"].astype(bool) & trials["confidence_raw"].notna()
+               & ~trials["subject"].isin(list(exclude_subjects))]
+    auroc = type2_auroc(v).groupby("condition")["auroc2"].mean()
     m = v.groupby(["subject", "condition", "accuracy"])["confidence_raw"].mean().reset_index()
     fig, ax = plt.subplots(figsize=(4.8, 4.0))
     for k, (cond, (label, colour)) in enumerate(COND.items()):
@@ -157,10 +165,13 @@ def confidence_by_accuracy(trials: pd.DataFrame):
     ax.set_title("Confidence on error and correct trials", loc="left")
     ax.legend(loc="upper left", fontsize=8)
     n = m["subject"].nunique()
-    _note(fig, f"{n} subjects, valid trials; small dots: subject means; large: mean and 95% CI.\n"
-               "Mean levels are alike; the condition difference is trial-by-trial separation\n"
-               "(type-2 AUROC 0.955 vs 0.941, Wilcoxon p = 0.03; GEE interaction p = 0.006).")
-    fig.tight_layout(rect=(0, 0.14, 1, 1))
+    excl = f" ({', '.join(exclude_subjects)} excluded)" if len(exclude_subjects) else ""
+    _note(fig, f"{n} subjects{excl}, valid trials. Small dots: subject means;\n"
+               "large: mean and 95% CI. Mean levels are alike; the conditions\n"
+               "differ in trial-by-trial separation (mean type-2 AUROC "
+               f"{auroc['active']:.3f} own\nvs {auroc['observed']:.3f} observed; tests on the "
+               "baseline page).")
+    fig.tight_layout(rect=(0, 0.17, 1, 1))
     return fig
 
 
@@ -304,8 +315,10 @@ def build(reports_dir="reports", out_dir="docs/figures", trials=None, ds007474_r
             _load(r / "ds002158-paper-comparison.json"), PAPER_VALUES),
     }
     if trials is not None:
+        excluded = yaml.safe_load((root / "configs" / "ds002158_confidence_baseline.yaml")
+                                  .read_text()).get("exclude_subjects") or []
         jobs["confidence-by-accuracy"] = lambda: confidence_by_accuracy(
-            pd.read_csv(trials, low_memory=False))
+            pd.read_csv(trials, low_memory=False), excluded)
     else:
         out["confidence-by-accuracy"] = "skipped: no --trials"
     if ds007474_report is not None:

@@ -8,6 +8,9 @@ User-facing changes by release: what you can do with the package, and any correc
 - `ldm figures` draws the result figures as SVG, only from the reports and the trial table (optional `[plots]` extra): EEG time course, EEG + behavior fusion, confidence by accuracy, fMRI pilot, and the comparison with the original publication. They are embedded in the [research report](docs/REPORT.md) and the detailed pages, and a test checks that the committed figures match a fresh build.
 - A ds007474 figure shows the group-level model comparison (summary statistics only; the OSF source has no license).
 
+**Analysis change:**
+- ds002158: sub-20 is now excluded from the primary behavioral analyses (baseline and confidence model), as it already was from all neural analyses: its side labels cannot be verified. This decision was made after the results were known. The 20-subject results become sensitivity analyses (`configs/*_with_sub-20.yaml`), and no conclusion changes. Headline values: behavior MAE 0.137 (was 0.136), GEE interaction −1.92, p = 0.003 (was −1.73, p = 0.006). The comparison with the original paper keeps all 20 subjects.
+
 **Corrections to reported results:**
 - ds007474: the hybrid's held-out advantage over model-free learning is 1,083 log-likelihood units (1,083.5), not 1,084 as previously printed. This was a rounding error; the interval and the conclusion are unchanged.
 

@@ -169,7 +169,7 @@ Details and evidence: [audit](docs/ds002158-audit.md) · [EEG](docs/ds002158-eeg
 - **Behavior → fMRI timing:** events `onset` = stimulus marker − first scanner-volume trigger, with 0.0 ms residual. Trigger count equals the BOLD volume count.
 - **Behavior → EEG:** 22/25 sampled runs are fully verified.
   - **sub-12's EEG run filenames are shifted**, so filename pairing would be wrong.
-  - **sub-20's events and EEG markers disagree on stimulus and response side.** This is unresolved, so sub-20 is excluded from EEG work.
+  - **sub-20's events and EEG markers disagree on stimulus and response side.** This is unresolved, so sub-20 is excluded from all analyses (from the behavioral ones since 2026-12-01; the 20-subject results agree) except the comparison with the original paper, which matches the paper's 20 subjects.
 - **EEG, 19 subjects (two exploratory, 17 confirmatory):**
   - 109 of 111 runs pair with their events by marker timing. The raw headers name the original lab files, so MNE cannot open them as published; `io.brainvision.read_raw` handles this.
   - MR gradient and heartbeat artifacts are still in the raw files. Template subtraction removes them in every subject (slice-frequency power down 5- to 2,500-fold, heartbeat-locked activity to 0.2–3.4 µV).
@@ -185,11 +185,11 @@ Details and evidence: [audit](docs/ds002158-audit.md) · [EEG](docs/ds002158-eeg
 - **fMRI pilot (sub-02, sub-04):** image quality is good (ROI tSNR 165–276), but no trial-level fMRI feature passed the pre-specified positive controls in both subjects, so no fMRI confidence analysis was run. Trials repeat every ~9.5 s, so single-trial amplitudes depend strongly on response latency. In sub-04 the occipital response is ~3.5 s out of phase in all 6 runs, beyond what an HRF time derivative absorbs. Trial-level fMRI for this dataset is not pursued further ([details](docs/ds002158-fmri-pilot.md)).
 - **EEG + behavior fusion (LDM-005, pre-specified):** post-decision EEG predicts confidence in new participants on its own (r = 0.08, Holm p = 0.012) but adds nothing measurable beyond behavior (B r = 0.59; gain +0.006 [−0.004, 0.018], p = 0.32). A small PyTorch fusion network is not better than linear stacking ([details](docs/ds002158-fusion.md)).
 - **Observed trials** are shuffled replays of the participant's own preceding active block. Their "RT" is the replayed virtual-hand latency, not a participant RT.
-- **Behavioral baseline (post-decision, held-out subjects):** error vs null 0.136 vs 0.222, almost entirely from objective accuracy. Predictions are well calibrated (slope 0.99). Per-person models add only a little (MAE 0.010 lower).
-- **Metacognition (committed vs observed):** confidence tracks accuracy less steeply for observed decisions. GEE interaction −1.73 [−2.95, −0.51], p = 0.006; robust to excluding sub-20. The direction matches the paper. These are post-hoc, population-averaged estimates, and the design is paired (replayed trials).
+- **Behavioral baseline (post-decision, held-out subjects, 19 subjects):** error vs null 0.137 vs 0.221, almost entirely from objective accuracy. Predictions are well calibrated (slope 0.99). Per-person models add only a little (MAE 0.010 lower).
+- **Metacognition (committed vs observed):** confidence tracks accuracy less steeply for observed decisions. GEE interaction −1.92 [−3.21, −0.63], p = 0.003 (with sub-20: −1.73, p = 0.006). The direction matches the paper. These are post-hoc, population-averaged estimates, and the design is paired (replayed trials).
 - **Computational model (second-order SDT):**
   - Synthetic recovery shows that the decision–confidence correlation ρ is **not identifiable** per subject at about 240 trials.
-  - The test of whether observed choices are evaluated as one's own (`agency_blind` vs `normative`) is inconclusive on held-out runs: Δ log-likelihood +19 [−60, +99].
+  - The test of whether observed choices are evaluated as one's own (`agency_blind` vs `normative`) is inconclusive on held-out runs: Δ log-likelihood +19 [−60, +105].
   - In-sample BIC favours `agency_blind`, but recovery shows that criterion is biased in the fitted region.
   - No variant reproduces the active > observed sensitivity gap.
   - Conclusion: no mechanistic claim.

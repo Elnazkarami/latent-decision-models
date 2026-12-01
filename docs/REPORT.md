@@ -21,16 +21,16 @@ Every claim below is no stronger than its level. All neural features used for co
 **Data checks.** These are facts about the dataset, verified against the files ([audit](ds002158-audit.md)).
 - Behavior is aligned to the fMRI volumes with 0.0 ms residual. 109 of 111 EEG runs pair with their events by marker timing.
 - **sub-12's EEG run filenames are shifted**, so filename pairing would mislabel its trials.
-- **sub-20's events and EEG markers disagree on response side.** sub-20 is excluded from all neural analyses.
+- **sub-20's events and EEG markers disagree on stimulus and response side.** sub-20 is excluded from all analyses: neural ones from the start, behavioral ones since 2026-12-01 (a post hoc decision; the 20-subject results agree and are on the detailed pages). The comparison with the original paper keeps all 20 subjects to match its sample.
 - Raw EEG headers name the original lab files, so the published recordings do not open as is. MR gradient and heartbeat artifacts are still present.
 - Observed trials are shuffled replays of the participant's own preceding active block.
 - The "fmriprep" derivative is SPM DARTEL output (MNI, 1.5 mm, 5 mm smoothing) with TR = 0 in the headers ([fMRI audit](ds002158-fmri-audit.md)).
 
 | Finding | Estimate | Level | Source |
 | --- | --- | --- | --- |
-| Behavior predicts confidence in new participants, mostly via accuracy | MAE 0.136 [0.122, 0.152] vs null 0.222; ρ = 0.59 | Pre-specified | [baseline](ds002158-behavioral-baseline.md) |
-| Confidence tracks accuracy less steeply for observed decisions | GEE interaction −1.73 [−2.95, −0.51], p = 0.006 | Post hoc | [baseline](ds002158-behavioral-baseline.md) |
-| A second-order SDT model cannot tell whether observed choices are evaluated as one's own | Δ log-likelihood (held-out runs) +19 [−60, +99]; ρ not identifiable per subject | Pre-specified, with recovery | [model](ds002158-confidence-model.md) |
+| Behavior predicts confidence in new participants, mostly via accuracy | MAE 0.137 [0.122, 0.152] vs null 0.221; ρ = 0.57 (19 subjects; with sub-20: 0.136, ρ = 0.59) | Pre-specified | [baseline](ds002158-behavioral-baseline.md) |
+| Confidence tracks accuracy less steeply for observed decisions | GEE interaction −1.92 [−3.21, −0.63], p = 0.003 (with sub-20: −1.73, p = 0.006) | Post hoc | [baseline](ds002158-behavioral-baseline.md) |
+| A second-order SDT model cannot tell whether observed choices are evaluated as one's own | Δ log-likelihood (held-out runs) +19 [−60, +105] (with sub-20: +19 [−60, +99]); ρ not identifiable per subject | Pre-specified, with recovery | [model](ds002158-confidence-model.md) |
 | EEG positive control: response side decodes at and after the response, not before | Within subject, AUC 0.73 at the response and 0.93 after it (17/17 subjects); left-out subjects 0.69 / 0.82; pre-decision 0.51 | Confirmatory | `reports/ds002158-eeg-decoding-confirmatory.json` |
 | **Confidence decodes from EEG 0.1–0.6 s after one's own response** | Within subject r = 0.16 [0.10, 0.22], Holm p = 0.0009 (16/17); left-out subjects r = 0.10 [0.05, 0.15], Holm p = 0.005 | **Confirmatory** (17 new subjects) | same |
 | … but not before the decision, and not reliably for observed decisions | Pre-decision r = −0.00; observed r = 0.05, Holm p = 0.18 | Confirmatory | same |
@@ -109,7 +109,7 @@ Our ds002158 behavioral results agree with the original publication (Pereira et 
 
 ## Limitations
 
-- **ds002158** has 20 subjects (17 in the confirmatory EEG set). Effects of r ≈ 0.1 are near what this sample can resolve, and increments of about 0.01 cannot be resolved.
+- **ds002158** has 20 subjects; 19 are analysed (17 in the confirmatory EEG set). Effects of r ≈ 0.1 are near what this sample can resolve, and increments of about 0.01 cannot be resolved.
 - **EEG** comes from an MR scanner. Results depend on artifact removal, and only template subtraction and OBS variants were compared.
 - **Behavior and EEG** were modelled with classical linear decoders and one small network on one window. Time-frequency features were not tested.
 - **ds007474** results are behavioral only. Its fMRI would need preprocessing of 259 GB of raw BOLD.
